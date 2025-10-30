@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ร้านลูกกอล์ฟออนไลน์</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#0b6fbf;
+      --muted:#666;
+      --success:#16a34a;
+      --danger:#dc2626;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#111;
+      line-height:1.4;
+    }
+
+    header{
+      background:linear-gradient(90deg,#0b6fbf, #0570a8);
+      color:white;
+      padding:18px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .brand img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+    .brand h1{margin:0;font-size:18px}
+    .cart-btn{
+      background:transparent;
+      color:white;
+      border:1px solid rgba(255,255,255,0.18);
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    main{
+      padding:20px;
+      max-width:1100px;
+      margin:18px auto;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:18px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      box-shadow: 0 2px 8px rgba(12,15,30,0.06);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .thumb{
+      width:100%;
+      padding-top:66%;
+      position:relative;
+      border-radius:8px;
+      overflow:hidden;
+      background:linear-gradient(180deg,#e9f3ff,#fff);
+    }
+    .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .prod-title{font-weight:600;margin:0;font-size:16px}
+    .prod-desc{color:var(--muted);font-size:13px;margin:0}
+    .price-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+    .price{
+      font-weight:700;color:var(--accent);
+      font-size:16px;
+    }
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:8px 10px;
+      border-radius:8px;
+      cursor:pointer;
+    }
+    .btn.ghost{
+      background:transparent;
+      border:1px solid #ddd;
+      color:#333;
+    }
+
+    /* cart drawer */
+    .cart-drawer{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      width:360px;
+      max-width:92%;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 10px 30px rgba(8,12,30,0.18);
+      overflow:hidden;
+      transform:translateY(20px) scale(0.98);
+      opacity:0;
+      transition:all .22s ease;
+      pointer-events:none;
+      max-height:80vh;
+      display:flex;
+      flex-direction:column;
+    }
+    .cart-drawer.open{
+      transform:none;
+      opacity:1;
+      pointer-events:auto;
+    }
+    .cart-header{
+      padding:12px 14px;
+      border-bottom:1px solid #eee;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .cart-items{padding:10px;overflow:auto}
+    .cart-item{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      padding:10px 0;
+      border-bottom:1px dashed #f0f0f0;
+    }
+    .cart-item img{width:56px;height:44px;object-fit:cover;border-radius:6px}
+    .cart-item .meta{flex:1}
+    .qty{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+    }
+    .qty button{padding:6px 8px;border-radius:6px;border:1px solid #ddd;background:white;cursor:pointer}
+    .cart-footer{
+      padding:12px 14px;
+      border-top:1px solid #eee;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .badge{
+      background:#fff2d8;color:#b35a00;padding:6px 8px;border-radius:999px;font-weight:700;font-size:13px;border:1px solid rgba(0,0,0,0.03)
+    }
+
+    @media (max-width:700px){
+      header{padding:12px}
+      .brand h1{font-size:16px}
+      .cart-drawer{right:12px;left:12px;width:auto}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=6b9a5b7f0a1b3f0b5f4f7d0c7a1b8f1a" alt="logo">
+      <div>
+        <h1>ร้านลูกกอล์ฟ ProBall</h1>
+        <div class="muted" style="font-size:13px">ลูกกอล์ฟคุณภาพ สำหรับนักกอล์ฟทุกระดับ</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="muted" style="font-size:13px">จัดส่งทั่วไทย</div>
+      <button id="openCart" class="cart-btn" aria-haspopup="dialog" aria-controls="cartDrawer">
+        🛒 ตะกร้า <span id="cartCount" style="margin-left:6px;font-weight:700">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="headline">
+      <h2 id="headline" style="margin-top:0">สินค้าแนะนำ</h2>
+      <p class="muted">เลือกดูลูกกอล์ฟแต่ละแบบ ด้านล่างมีรูปและราคาชัดเจน — กด "เพิ่มใส่ตะกร้า" เพื่อสั่งซื้อ</p>
+
+      <div class="grid" id="productGrid">
+        <!-- ตัวอย่างสินค้า 6 รายการ (ใช้ image จาก Unsplash / Picsum) -->
+        <article class="card" data-id="pb-w-01" data-name="ProWhite 1.0" data-price="450">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1571091718767-18c9d7b2a3a7?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=2a9b7d3d8b6f9ac5c6f8a1b2f3d4e5f6" alt="ลูกกอล์ฟ ProWhite">
+          </div>
+          <div>
+            <p class="prod-title">ProWhite 1.0</p>
+            <p class="prod-desc">ลูกกอล์ฟสำหรับการควบคุมและความแม่นยำ</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿450</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="pb-distance-02" data-name="DistanceMax" data-price="520">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1612326135605-6f42f3b3e1f8?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f" alt="ลูกกอล์ฟ DistanceMax">
+          </div>
+          <div>
+            <p class="prod-title">DistanceMax</p>
+            <p class="prod-desc">ออกแบบเพื่อระยะไกล เหมาะกับไดร์ฟยาว</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿520</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="pb-soft-03" data-name="SoftFeel" data-price="480">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1508609349937-5ec4ae374ebf?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d" alt="ลูกกอล์ฟ SoftFeel">
+          </div>
+          <div>
+            <p class="prod-title">SoftFeel</p>
+            <p class="prod-desc">นุ่ม เกาะหน้ากรีนดี เหมาะกับพัตต์</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿480</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="pb-tour-04" data-name="TourElite" data-price="950">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=7f6e5d4c3b2a1908f7e6d5c4b3a2f1e0" alt="ลูกกอล์ฟ TourElite">
+          </div>
+          <div>
+            <p class="prod-title">TourElite</p>
+            <p class="prod-desc">รุ่นโปร สำหรับนักกอล์ฟระดับแข่งขัน</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿950</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="pb-recycled-05" data-name="EcoRebound (used)" data-price="220">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1600180758893-1b8b3f0e6f4a?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=1a2b3c4d5e6f7g8h9i0j1k2l3m4n5o6" alt="ลูกกอล์ฟ EcoRebound">
+          </div>
+          <div>
+            <p class="prod-title">EcoRebound (ใช้แล้ว)</p>
+            <p class="prod-desc">ลูกกอล์ฟมือสอง คุณภาพดี ราคาประหยัด</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿220</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+        <article class="card" data-id="pb-limited-06" data-name="Limited Edition" data-price="1250">
+          <div class="thumb">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=900&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcd1234efgh5678ijkl9012mnop3456" alt="ลูกกอล์ฟ Limited Edition">
+          </div>
+          <div>
+            <p class="prod-title">Limited Edition</p>
+            <p class="prod-desc">รุ่นพิเศษ ลายสวย เหมาะเป็นของขวัญ</p>
+          </div>
+          <div class="price-row">
+            <div class="price">฿1,250</div>
+            <button class="btn add-to-cart">เพิ่มใส่ตะกร้า</button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- cart drawer -->
+  <aside id="cartDrawer" class="cart-drawer" role="dialog" aria-labelledby="cartTitle" aria-hidden="true">
+    <div class="cart-header">
+      <div>
+        <strong id="cartTitle">ตะกร้าสินค้า</strong>
+        <div class="muted" style="font-size:13px">ตรวจสอบจำนวน และยอดรวมก่อนชำระเงิน</div>
+      </div>
+      <div>
+        <button id="closeCart" class="btn btn-ghost" style="background:transparent;border:0;font-size:18px;cursor:pointer">✕</button>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <div class="muted">ยังไม่มีสินค้าในตะกร้า</div>
+    </div>
+
+    <div class="cart-footer">
+      <div>
+        <div class="muted" style="font-size:13px">รวม</div>
+        <div style="font-weight:700;font-size:18px" id="cartTotal">฿0</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="clearCart" class="btn btn-ghost ghost">ล้าง</button>
+        <button id="checkout" class="btn">ชำระเงิน</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // Simple cart logic (in-memory)
+    const cart = {}; // key: id, value: {id,name,price,qty,img}
+    const cartCount = document.getElementById('cartCount');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const openCartBtn = document.getElementById('openCart');
+    const closeCartBtn = document.getElementById('closeCart');
+    const clearCartBtn = document.getElementById('clearCart');
+    const checkoutBtn = document.getElementById('checkout');
+
+    // helper: parse price (remove commas)
+    function parsePrice(p){
+      if(typeof p === 'number') return p;
+      return Number(String(p).replace(/[^0-9.-]+/g,''));
+    }
+
+    function formatTHB(n){
+      return '฿' + Number(n).toLocaleString('th-TH');
+    }
+
+    // add event to add-to-cart buttons
+    document.querySelectorAll('.add-to-cart').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        const card = e.target.closest('.card');
+        const id = card.dataset.id;
+        const name = card.dataset.name;
+        const price = parsePrice(card.dataset.price);
+        const img = card.querySelector('img')?.src || '';
+        addToCart({id,name,price,img});
+        openCart();
+      });
+    });
+
+    function addToCart(item){
+      if(cart[item.id]){
+        cart[item.id].qty += 1;
+      } else {
+        cart[item.id] = {...item, qty:1};
+      }
+      refreshCartUI();
+    }
+
+    function refreshCartUI(){
+      // count
+      const totalQty = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+      cartCount.textContent = totalQty;
+
+      // items
+      if(totalQty === 0){
+        cartItemsEl.innerHTML = '<div class="muted">ยังไม่มีสินค้าในตะกร้า</div>';
+      } else {
+        cartItemsEl.innerHTML = '';
+        Object.values(cart).forEach(prod=>{
+          const item = document.createElement('div');
+          item.className = 'cart-item';
+          item.innerHTML = `
+            <img src="${prod.img}" alt="${escapeHtml(prod.name)}">
+            <div class="meta">
+              <div style="font-weight:600">${escapeHtml(prod.name)}</div>
+              <div class="muted">${formatTHB(prod.price)} x ${prod.qty} = <strong>${formatTHB(prod.price * prod.qty)}</strong></div>
+            </div>
+            <div>
+              <div class="qty" data-id="${prod.id}">
+                <button class="dec" aria-label="ลด">-</button>
+                <div style="min-width:26px;text-align:center">${prod.qty}</div>
+                <button class="inc" aria-label="เพิ่ม">+</button>
+              </div>
+            </div>
+          `;
+          cartItemsEl.appendChild(item);
+        });
+
+        // attach qty handlers
+        cartItemsEl.querySelectorAll('.qty').forEach(qel=>{
+          const id = qel.dataset.id;
+          qel.querySelector('.inc').addEventListener('click', ()=>{ cart[id].qty += 1; refreshCartUI(); });
+          qel.querySelector('.dec').addEventListener('click', ()=>{ cart[id].qty -= 1; if(cart[id].qty<=0) delete cart[id]; refreshCartUI(); });
+        });
+      }
+
+      // total
+      const total = Object.values(cart).reduce((s,i)=>s + i.price * i.qty, 0);
+      cartTotalEl.textContent = formatTHB(total);
+    }
+
+    function openCart(){
+      cartDrawer.classList.add('open');
+      cartDrawer.setAttribute('aria-hidden','false');
+    }
+    function closeCart(){
+      cartDrawer.classList.remove('open');
+      cartDrawer.setAttribute('aria-hidden','true');
+    }
+
+    openCartBtn.addEventListener('click', ()=> openCart());
+    closeCartBtn.addEventListener('click', ()=> closeCart());
+    clearCartBtn.addEventListener('click', ()=>{
+      if(confirm('ต้องการล้างตะกร้าจริงหรือไม่?')) {
+        Object.keys(cart).forEach(k=>delete cart[k]);
+        refreshCartUI();
+      }
+    });
+
+    checkoutBtn.addEventListener('click', ()=>{
+      const total = Object.values(cart).reduce((s,i)=>s + i.price * i.qty, 0);
+      if(total === 0){
+        alert('ตะกร้าว่าง โปรดเพิ่มสินค้า');
+        return;
+      }
+      // ตัวอย่าง: แสดงสรุปก่อนชำระ (ในระบบจริงจะต่อด้วยการทำ checkout)
+      let summary = 'สรุปคำสั่งซื้อ:\\n';
+      Object.values(cart).forEach(p=>{
+        summary += `${p.name} x ${p.qty} = ${formatTHB(p.price * p.qty)}\\n`;
+      });
+      summary += '\\nยอดรวมทั้งหมด: ' + formatTHB(total) + '\\n\\n(ตัวอย่าง) ระบบชำระเงินยังไม่เชื่อมต่อ';
+      alert(summary);
+    });
+
+    // small XSS helper
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // init
+    refreshCartUI();
+
+    // keyboard: Esc ปิดตะกร้า
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeCart(); });
+  </script>
+</body>
+</html>
